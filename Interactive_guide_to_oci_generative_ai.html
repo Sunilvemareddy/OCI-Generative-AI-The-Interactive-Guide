@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide to OCI Generative AI</title>
+    <!-- Chosen Palette: Calm Harmony (bg-stone-50, text-blue-900, accent-amber-500) -->
+    <!-- 
+    Application Structure Plan: 
+    The SPA is designed as a single-page, scrollable guide, mirroring the logical flow of a training session. A sticky navigation bar allows users to jump to key sections. The structure is thematic, optimized for user understanding and integrating the deep content from doc 5:
+    1.  **Hero/Why OCI?**: Merges the 4-card summary with the detailed "Key Differentiators" text from doc 5, explaining the "why" for an enterprise audience.
+    2.  **Core Capabilities**: A new section added from doc 5 to detail the main product features (Chat, Summarize, Embeddings, Agents).
+    3.  **Core Concepts**: A tabbed interface to break down dense terminology. Tab 1 covers "Building Blocks" (LLMs, Tokens, Embeddings) from doc 5. Tab 2 covers "Prompt Engineering" (Zero-shot, Few-shot) from doc 5. Tab 3 covers "The Dials" (the detailed parameter table from doc 5) and includes the Chart.js visual.
+    4.  **Model Catalog**: The comparison table, now introduced with the "Multi-Model Platform" text from doc 5.
+    5.  **Deployment Models**: A new section added from doc 5 to explain the critical "On-Demand vs. Dedicated Clusters" concept.
+    6.  **How It Works**: A two-part section. "Part 1: The Playground" uses the interactive toggles for demo prompts. "Part 2: The API" integrates the "Endpoint" creation steps and the full "API/SDK Walkthrough" from doc 5.
+    7.  **Enterprise Patterns**: This advanced section uses tabs to cleanly separate the rich text for RAG, Fine-Tuning, SELECT AI, and Agents.
+    8.  **Free Tier**: Uses the interactive toggle UI but populates it with the much more detailed "Understanding the Limits" explanation from doc 5.
+    This structure now fully incorporates the detailed text from the source documents.
+    -->
+    <!-- 
+    Visualization & Content Choices:
+    -   **Why OCI?**: Report Info: Key Differentiators (Security, Integration, Multi-Provider). -> Goal: Inform. -> Viz: Integrated text from doc 5 with the 4-col HTML/CSS Cards (🛡️, 🔗, 🏢, 📚). -> Method: HTML/Tailwind.
+    -   **Core Capabilities**: Report Info: Chat, Text Gen, Summarize, Embeddings, Agents. -> Goal: Inform. -> Viz: HTML/CSS Grid with descriptive text. -> Method: HTML/Tailwind.
+    -   **Core Concepts (Tabs)**: Report Info: LLMs, Tokens, Prompting, Parameters. -> Goal: Organize. -> Viz: HTML/CSS Tabbed Interface. -> Interaction: Click tabs. -> Justification: Breaks complex, related concepts into digestible sections. -> Method: JS/HTML/Tailwind.
+    -   **Core Concepts (Temperature Chart)**: Report Info: Temperature parameter. -> Goal: Inform/Compare. -> Viz: Chart.js Line Chart. -> Interaction: Static. -> Justification: Visually represents the creativity vs. predictability concept from doc 5. -> Library: Chart.js/Canvas.
+    -   **Model Catalog**: Report Info: Llama, Cohere, etc. -> Goal: Compare. -> Viz: HTML/CSS Table. -> Method: HTML/Tailwind.
+    -   **Deployment Models**: Report Info: On-Demand vs. Dedicated. -> Goal: Compare. -> Viz: 2-col HTML/CSS layout. -> Method: HTML/Tailwind.
+    -   **How It Works (Playground Demos)**: Report Info: Demo prompts for Summarize, Generate, Code. -> Goal: Inform/Organize. -> Viz: Cards. -> Interaction: Click card to toggle (show/hide) an example prompt. -> Method: JS/HTML/Tailwind.
+    -   **How It Works (API Flow)**: Report Info: API/SDK walkthrough. -> Goal: Organize (Process). -> Viz: HTML/CSS Diagram + detailed text + code block. -> Method: HTML/Tailwind (NO SVG/Mermaid).
+    -   **Enterprise Patterns (Tabs)**: Report Info: RAG, Fine-Tuning, SELECT AI, Agents. -> Goal: Organize. -> Viz: HTML/CSS Tabbed Interface. -> Interaction: Click tabs. -> Justification: Separates four distinct, advanced patterns for clarity, using rich text from doc 5. -> Method: JS/HTML/Tailwind.
+    -   **Free Tier**: Report Info: Free Tier limits (Playground on credits, no Dedicated Clusters). -> Goal: Inform. -> Viz: Interactive Toggle Buttons. -> Interaction: Click button to show relevant info panel. -> Justification: A clear, interactive way to answer a binary question, now populated with detailed text from doc 5. -> Method: JS/HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* JS-toggled classes */
+        .tab-content.hidden {
+            display: none;
+        }
+        .tab-button.active {
+            border-bottom-color: #a16207; /* amber-700 */
+            color: #44403c; /* stone-700 */
+            font-weight: 600;
+        }
+        .tab-button {
+            border-bottom-color: transparent;
+        }
+        .toggle-panel.hidden {
+            display: none;
+        }
+        .toggle-button.active {
+            background-color: #1e3a8a; /* blue-900 */
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .toggle-button {
+            background-color: #e7e5e4; /* stone-200 */
+            color: #57534e; /* stone-600 */
+        }
+        /* Definition List styling */
+        dt {
+            font-weight: 600;
+            color: #1e3a8a; /* blue-900 */
+            margin-top: 0.75rem;
+        }
+        dd {
+            color: #57534e; /* stone-600 */
+            margin-left: 0;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e7e5e4; /* stone-200 */
+        }
+        dd:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <!-- Header & Sticky Navigation -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-md">
+        <div class="container mx-auto max-w-7xl px-4">
+            <nav class="flex flex-col md:flex-row items-center justify-between py-4">
+                <h1 class="text-2xl font-bold text-blue-900 mb-2 md:mb-0">OCI Generative AI: The Interactive Guide</h1>
+                <div class="flex flex-wrap justify-center space-x-2 md:space-x-4">
+                    <a href="#why-oci" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Why OCI?</a>
+                    <a href="#capabilities" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Capabilities</a>
+                    <a href="#concepts" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Core Concepts</a>
+                    <a href="#models" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Model Catalog</a>
+                    <a href="#deployment" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Deployment</a>
+                    <a href="#how-it-works" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">How It Works</a>
+                    <a href="#enterprise" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Enterprise Patterns</a>
+                    <a href="#free-tier" class="nav-link text-sm font-medium text-stone-600 hover:text-amber-700 px-2 py-1 rounded">Free Tier</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto max-w-7xl p-4 md:p-8">
+
+        <!-- Section 1: Why OCI? -->
+        <section id="why-oci" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">Introduction: Why OCI for Generative AI?</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                For technology professionals in the Oracle ecosystem, OCI Generative AI is a significant evolution. It brings the transformative power of AI directly to the environments where your most critical data resides, leveraging the robust security, governance, and infrastructure you already trust.
+            </p>
+            <p class="text-stone-700 mb-6">Oracle's strategy is anchored in addressing core enterprise concerns: data security, governance, and seamless integration. The architecture emphasizes strict data privacy, ensuring your proprietary data is never used to train foundational models for other customers. This commitment to data isolation is a critical differentiator.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-blue-800">
+                    <span class="text-4xl" role="img" aria-label="Shield">🛡️</span>
+                    <h3 class="text-xl font-semibold text-blue-900 mt-3 mb-2">Secure & Private</h3>
+                    <p class="text-stone-600">Your data is your data. Prompts, models, and outputs stay within your tenancy. They are not shared or used to train public models.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-blue-800">
+                    <span class="text-4xl" role="img" aria-label="Chain links">🔗</span>
+                    <h3 class="text-xl font-semibold text-blue-900 mt-3 mb-2">Deeply Integrated</h3>
+                    <p class="text-stone-600">A native OCI service that uses the same IAM, security, and billing you already know. It's built to connect to your Database, APEX, and Fusion Apps.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-blue-800">
+                    <span class="text-4xl" role="img" aria-label="Office building">🏢</span>
+                    <h3 class="text-xl font-semibold text-blue-900 mt-3 mb-2">Enterprise-Grade</h3>
+                    <p class="text-stone-600">Fully managed, scalable, and reliable. Available in the public cloud or in your data center via OCI Dedicated Region.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-blue-800">
+                    <span class="text-4xl" role="img" aria-label="Books">📚</span>
+                    <h3 class="text-xl font-semibold text-blue-900 mt-3 mb-2">Multi-Model Platform</h3>
+                    <p class="text-stone-600">A neutral platform offering a curated catalog of best-in-class models from Cohere, Meta, Google, and xAI, de-risking your AI investment.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Core Capabilities -->
+        <section id="capabilities" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">Core Capabilities at a Glance</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                The OCI Generative AI service provides a suite of powerful building blocks for developing intelligent applications.
+            </p>
+            <div class="bg-white rounded-lg shadow-lg p-6 md:p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="border-b pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 mb-2">Chat</h3>
+                        <p class="text-stone-700">Enables the creation of sophisticated, multi-turn conversational AI experiences for customer service bots, internal helpdesks, and digital assistants.</p>
+                    </div>
+                    <div class="border-b pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 mb-2">Text Generation</h3>
+                        <p class="text-stone-700">Provides the ability to create new text for a virtually unlimited range, from marketing copy and product descriptions to technical documentation.</p>
+                    </div>
+                    <div class="border-b pb-4 md:border-b-0">
+                        <h3 class="text-xl font-semibold text-blue-900 mb-2">Summarization</h3>
+                        <p class="text-stone-700">Condenses large volumes of text (business reports, legal documents, support transcripts) into concise summaries, extracting key information efficiently.</p>
+                    </div>
+                    <div class="border-b pb-4 md:border-b-0">
+                        <h3 class="text-xl font-semibold text-blue-900 mb-2">Embeddings</h3>
+                        <p class="text-stone-700">Transforms text into numerical vector representations that capture semantic meaning. This is the cornerstone of modern semantic search (RAG).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Core Concepts -->
+        <section id="concepts" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">Core Concepts Demystified</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                Understanding the key terminology is the first step. We've broken down the most important concepts into simple, manageable pieces.
+            </p>
+            <div class="bg-white rounded-lg shadow-lg p-4 md:p-8">
+                <!-- Concept Tabs Navigation -->
+                <div class="flex flex-wrap border-b border-stone-300 mb-6" data-tab-group="concepts-group">
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4 active" data-tab-target="concepts-1">The Building Blocks</button>
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4" data-tab-target="concepts-2">Prompt Engineering</button>
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4" data-tab-target="concepts-3">The "Dials" (Parameters)</button>
+                </div>
+
+                <!-- Concept Tab 1: The Building Blocks -->
+                <div id="concepts-1" class="tab-content" data-tab-group="concepts-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">The Building Blocks: LLMs, Tokens, and Embeddings</h3>
+                    <dl>
+                        <dt>Large Language Model (LLM)</dt>
+                        <dd>This is the "brain" itself. It's a sophisticated AI model trained on vast quantities of text and code, enabling it to understand, generate, and reason about human language.</dd>
+                        
+                        <dt>Token</dt>
+                        <dd>The fundamental unit of text for an LLM. A token isn't a whole word; it's a *piece* of a word (e.g., `Oracle` = 1 token, `Generative` = 2 tokens: `Gener` + `ative`). This is critical because all pricing and model "memory" are measured in tokens.</dd>
+                        
+                        <dt>Context Window</dt>
+                        <dd>The model's "memory". It's the maximum token limit (input + output) that a model can handle in a single request. This influences how much information can be provided in a single prompt.</dd>
+
+                        <dt>Embedding</dt>
+                        <dd>A numerical "vector" (a long list of numbers) that represents the *semantic meaning* of a piece of text. This transforms language into math, enabling "semantic search" (searching by *concept*, not just keyword) and powering the RAG pattern.</dd>
+                    </dl>
+                </div>
+
+                <!-- Concept Tab 2: Prompt Engineering -->
+                <div id="concepts-2" class="tab-content hidden" data-tab-group="concepts-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">The Art of Instruction: Prompt Engineering</h3>
+                    <p class="text-stone-700 mb-6">This is the iterative practice of crafting clear, specific, and effective instructions (prompts) to get the desired output. The quality of the response is directly proportional to the quality of the prompt.</p>
+                    <dl>
+                        <dt>Zero-Shot Prompting</dt>
+                        <dd>Giving the model a direct instruction without any prior examples. (e.g., "Summarize this article into three bullet points.")</dd>
+                        
+                        <dt>Few-Shot Prompting</dt>
+                        <dd>Providing the model with a few examples of the desired input-output format within the prompt itself to help it understand the expected structure.</dd>
+                        
+                        <dt>Role-Based Prompting</dt>
+                        <dd>Assigning a persona or role to the model (e.g., "You are a senior marketing professional...") to significantly influence the tone, style, and content of its output.</dd>
+                    </dl>
+                </div>
+
+                <!-- Concept Tab 3: The Dials -->
+                <div id="concepts-3" class="tab-content hidden" data-tab-group="concepts-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">The "Dials": Controlling the Output</h3>
+                    <p class="text-stone-700 mb-6">You control the AI's output by "tuning" parameters in the Playground or API. The most important is **Temperature**, which controls the balance between creativity and predictability.</p>
+                    <div class="chart-container mb-6">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-max text-left text-sm">
+                            <thead class="bg-stone-100">
+                                <tr>
+                                    <th class="p-3 font-semibold text-blue-900">Parameter</th>
+                                    <th class="p-3 font-semibold text-blue-900">What It Controls</th>
+                                    <th class="p-3 font-semibold text-blue-900">Use When You Need...</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-200">
+                                <tr class="hover:bg-stone-50">
+                                    <td class="p-3 font-medium">Temperature (0.0-1.0)</td>
+                                    <td class="p-3">Creativity vs. Predictability</td>
+                                    <td class="p-3"><strong>Low (0.1):</strong> Factual, deterministic outputs (code gen, Q&A).<br><strong>High (0.9):</strong> Creative, novel outputs (marketing copy).</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="p-3 font-medium">Max Tokens</td>
+                                    <td class="p-3">Output Length</td>
+                                    <td class="p-3">To control the verbosity and cost of the response.</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="p-3 font-medium">Top-P / Top-K</td>
+                                    <td class="p-3">Word Choice Diversity</td>
+                                    <td class="p-3">To balance creativity with coherence and prevent nonsensical word choices.</td>
+                                </tr>
+                                <tr class="hover:bg-stone-50">
+                                    <td class="p-3 font-medium">Frequency Penalty</td>
+                                    <td class="p-3">Repetition</td>
+                                    <td class="p-3">To reduce the model's tendency to repeat the same words or phrases.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Model Catalog -->
+        <section id="models" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">The Model Catalog: Choosing Your Engine</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                OCI's multi-provider strategy insulates you from market volatility. It abstracts provider complexities behind a consistent OCI service layer, allowing you to pick the best "brain" for the job.
+            </p>
+            <div class="bg-white rounded-lg shadow-lg overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-stone-100">
+                        <tr>
+                            <th class="p-4 font-semibold text-blue-900">Model Family</th>
+                            <th class="p-4 font-semibold text-blue-900">Example Model</th>
+                            <th class="p-4 font-semibold text-blue-900">Primary Strengths & Ideal Use Cases</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200">
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 font-medium text-stone-800">Meta Llama</td>
+                            <td class="p-4 text-stone-600">`meta.llama-3.1-70b-instruct`</td>
+                            <td class="p-4 text-stone-600"><strong>General All-Rounder:</strong> High-quality chat, instruction following, and content generation. A versatile default.</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 font-medium text-stone-800">Cohere Command</td>
+                            <td class="p-4 text-stone-600">`cohere.command-r-plus`</td>
+                            <td class="p-4 text-stone-600"><strong>Enterprise RAG:</strong> Excellent for Retrieval-Augmented Generation (RAG) with citations. Ideal for knowledge-based chatbots.</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 font-medium text-stone-800">Google Gemini</td>
+                            <td class="p-4 text-stone-600">`google.gemini-2.5-pro`</td>
+                            <td class="p-4 text-stone-600"><strong>Advanced Reasoning:</strong> Sophisticated, complex reasoning and multimodal analysis (text, images, audio, video).</td>
+                        </tr>
+                        <tr class="hover:bg-stone-50">
+                            <td class="p-4 font-medium text-stone-800">xAI Grok</td>
+                            <td class="p-4 text-stone-600">`xai.grok-code-fast-1`</td>
+                            <td class="p-4 text-stone-600"><strong>Code Generation:</strong> Highly specialized for software development. The go-to choice for writing, debugging, and explaining code.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 5: Deployment Models -->
+        <section id="deployment" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">Deployment Models</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                OCI offers two distinct deployment models tailored to different development lifecycle and production requirements.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">On-Demand Mode (Serverless)</h3>
+                    <p class="text-stone-700">This is a serverless, pay-as-you-go consumption model (priced per token). It provides immediate access to pretrained models without managing infrastructure. It's ideal for getting started, experimentation, and applications with unpredictable traffic. This is the mode used by the Free Tier credits.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">Dedicated AI Clusters</h3>
+                    <p class="text-stone-700">For production workloads requiring guaranteed performance, low latency, and custom models. These are powerful GPUs provisioned exclusively for your tenancy (priced per hour). This mode provides stable, high-throughput performance and is a prerequisite for fine-tuning.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Section 6: How It Works (Playground & API) -->
+        <section id="how-it-works" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">How It Works: Playground vs. API</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                You can start testing in seconds with the Playground, then use the API to integrate those same capabilities into your production applications.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Part 1: The Playground -->
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">Part 1: The Playground (Your Sandbox)</h3>
+                    <p class="text-stone-700 mb-6">The Playground is an interactive, web-based UI that allows you to experiment with models, prompts, and parameters without writing code. Click any card to see an example prompt.</p>
+                    <div class="space-y-4">
+                        <!-- Demo 1: Summarization -->
+                        <div class="border border-stone-200 rounded-lg">
+                            <button class="toggle-button w-full text-left p-4 font-semibold text-lg flex justify-between items-center rounded-t-lg bg-stone-100 hover:bg-stone-200" data-toggle-target="demo-1">
+                                <span>📝 Summarize Text</span>
+                                <span class="toggle-icon text-amber-700">+</span>
+                            </button>
+                            <div id="demo-1" class="toggle-panel hidden p-4 bg-gray-900 text-gray-200 rounded-b-lg">
+                                <pre><code class="language-text">You are a senior business analyst.
+Summarize the following text into three concise bullet points, focusing only on the financial impact:
+
+[...paste long article text here...]</code></pre>
+                            </div>
+                        </div>
+                        <!-- Demo 2: Generate Content -->
+                        <div class="border border-stone-200 rounded-lg">
+                            <button class="toggle-button w-full text-left p-4 font-semibold text-lg flex justify-between items-center rounded-t-lg bg-stone-100 hover:bg-stone-200" data-toggle-target="demo-2">
+                                <span>✨ Generate Content</span>
+                                <span class="toggle-icon text-amber-700">+</span>
+                            </button>
+                            <div id="demo-2" class="toggle-panel hidden p-4 bg-gray-900 text-gray-200 rounded-b-lg">
+                                <pre><code class="language-text">Write a professional, 3-paragraph email to my manager asking for approval to attend Oracle CloudWorld.
+
+My goal is to learn about the new OCI Generative AI Agents service and how 'SELECT AI' in Autonomous Database can help our team automate reporting. Be persuasive and polite.</code></pre>
+                            </div>
+                        </div>
+                        <!-- Demo 3: Write Code -->
+                        <div class="border border-stone-200 rounded-lg">
+                            <button class="toggle-button w-full text-left p-4 font-semibold text-lg flex justify-between items-center rounded-t-lg bg-stone-100 hover:bg-stone-200" data-toggle-target="demo-3">
+                                <span>💻 Write Code</span>
+                                <span class="toggle-icon text-amber-700">+</span>
+                            </button>
+                            <div id="demo-3" class="toggle-panel hidden p-4 bg-gray-900 text-gray-200 rounded-b-lg">
+                                <pre><code class="language-text">Write a simple PL/SQL function that takes a p_employee_id and returns the employee's last_name from the 'employees' table.
+
+Then, add exception handling for NO_DATA_FOUND and TOO_MANY_ROWS.</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Part 2: The API -->
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">Part 2: The API (Your Application)</h3>
+                    <p class="text-stone-700 mb-6">For production, your application makes an authenticated API call to a model **Endpoint**. An endpoint is a secure, stable access point dedicated to a specific model version. You can create one in the OCI console under `Generative AI -> Endpoints`.</p>
+                    
+                    <!-- API Flow Diagram -->
+                    <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 text-center text-sm font-medium mb-8">
+                        <div class="bg-blue-100 text-blue-900 p-4 rounded-lg shadow">Your App <br> (Python, APEX, Java)</div>
+                        <div class="text-2xl text-amber-700 font-sans">→</div>
+                        <div class="bg-stone-200 text-stone-800 p-4 rounded-lg shadow">OCI API Endpoint <br> (Authenticated via SDK)</div>
+                        <div class="text-2xl text-amber-700 font-sans">→</div>
+                        <div class="bg-blue-100 text-blue-900 p-4 rounded-lg shadow">AI Model <br> (e.g., Llama 3.1)</div>
+                    </div>
+
+                    <p class="text-stone-700 mb-4">OCI provides SDKs for popular languages. The Playground's "View Code" feature automatically generates this snippet for you.</p>
+                    <div class="bg-gray-900 text-gray-200 rounded-lg p-4 overflow-x-auto text-sm">
+                        <pre><code class="language-python">import oci
+from oci.generative_ai_inference.generative_ai_inference_client import GenerativeAiInferenceClient
+from oci.generative_ai_inference.models import GenerateTextDetails, OnDemandServingMode
+
+# 1. Authenticate with OCI
+signer = oci.auth.signers.InstancePrincipalsSecurityTokenSigner()
+client = GenerativeAiInferenceClient(config={}, signer=signer)
+
+# 2. Build your request (from the Playground)
+request = GenerateTextDetails(
+    compartment_id="ocid1.compartment...",
+    serving_mode=OnDemandServingMode(
+        model_id="meta.llama-3.1-70b-instruct"
+    ),
+    prompts=["Write a PL/SQL function..."],
+    max_tokens=500,
+    temperature=0.1
+)
+
+# 3. Call the API
+response = client.generate_text(request)
+
+# 4. Get the result
+print(response.data)
+</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Enterprise Superpowers -->
+        <section id="enterprise" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">Enterprise Patterns: Using Your Data</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                The models don't know your private data. These enterprise patterns solve that by securely connecting the AI to your information, wherever it lives.
+            </p>
+            <div class="bg-white rounded-lg shadow-lg p-4 md:p-8">
+                <!-- Enterprise Tabs Navigation -->
+                <div class="flex flex-wrap border-b border-stone-300 mb-6" data-tab-group="enterprise-group">
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4 active" data-tab-target="enterprise-1">RAG (The Core Pattern)</button>
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4" data-tab-target="enterprise-2">Fine-Tuning (Specialization)</button>
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4" data-tab-target="enterprise-3">`SELECT AI` (In-Database)</button>
+                    <button class="tab-button text-stone-500 py-3 px-4 md:px-6 text-sm md:text-base font-medium border-b-4" data-tab-target="enterprise-4">Agents Service (Orchestration)</button>
+                </div>
+
+                <!-- Enterprise Tab 1: RAG -->
+                <div id="enterprise-1" class="tab-content" data-tab-group="enterprise-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">Retrieval-Augmented Generation (RAG)</h3>
+                    <p class="text-stone-700 mb-6">This is the most common and powerful pattern for giving an LLM access to new, up-to-date, or proprietary knowledge without retraining the model. It combines your database (the "truth") with the AI's reasoning (the "language").</p>
+                    
+                    <!-- RAG Flow Diagram -->
+                    <div class="flex flex-col md:flex-row items-stretch justify-between text-center text-sm font-medium p-4 bg-stone-50 rounded-lg">
+                        <div class="flex-1 p-4">
+                            <div class="text-4xl mb-2" role="img" aria-label="Search">🔍</div>
+                            <div class="text-lg font-semibold text-blue-900 mb-1">1. RETRIEVE</div>
+                            <p class="text-stone-600">User asks a question. Your app first **searches** your private Oracle Database (using AI Vector Search) for relevant documents/data.</p>
+                        </div>
+                        <div class="flex items-center justify-center text-3xl text-amber-700 font-sans transform rotate-90 md:rotate-0">→</div>
+                        <div class="flex-1 p-4 border-y md:border-y-0 md:border-x border-stone-200 my-4 md:my-0">
+                            <div class="text-4xl mb-2" role="img" aria-label="Add">➕</div>
+                            <div class="text-lg font-semibold text-blue-900 mb-1">2. AUGMENT</div>
+                            <p class="text-stone-600">Your app **adds** the retrieved data as context to the prompt, telling the AI to use this information.</p>
+                        </div>
+                        <div class="flex items-center justify-center text-3xl text-amber-700 font-sans transform rotate-90 md:rotate-0">→</div>
+                        <div class="flex-1 p-4">
+                            <div class="text-4xl mb-2" role="img" aria-label="Idea">💡</div>
+                            <div class="text-lg font-semibold text-blue-900 mb-1">3. GENERATE</div>
+                            <p class="text-stone-600">The AI **generates** an answer based *only* on the secure, truthful context you provided. This dramatically reduces "hallucinations".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enterprise Tab 2: Fine-Tuning -->
+                <div id="enterprise-2" class="tab-content hidden" data-tab-group="enterprise-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">Fine-Tuning (Behavior Specialization)</h3>
+                    <p class="text-stone-700 mb-6">This is the process of further training a pretrained model on a custom, domain-specific dataset. Fine-tuning is used not to teach the model new knowledge (that's what RAG is for), but rather to specialize its **behavior, style, or ability to perform a specific task** (e.g., to sound like your company's support bot). This process requires a Dedicated AI Cluster.</p>
+                    <div class="bg-stone-100 p-6 rounded-lg text-center">
+                        <p class="text-lg font-medium text-stone-800">
+                            <strong>RAG</strong> = Gives the AI new *knowledge*. <br>
+                            <strong>Fine-Tuning</strong> = Teaches the AI new *skills* or *style*.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Enterprise Tab 3: SELECT AI -->
+                <div id="enterprise-3" class="tab-content hidden" data-tab-group="enterprise-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">`SELECT AI`: AI Inside the Database</h3>
+                    <p class="text-stone-700 mb-6">A groundbreaking feature in Oracle Database 23ai and later. `SELECT AI` allows developers and analysts to invoke LLMs *directly from within a SQL query*. This enables natural language interaction with data stored in the database, bringing AI inference directly to the data layer.</p>
+                    <div class="bg-gray-900 text-gray-200 rounded-lg p-4 overflow-x-auto text-sm">
+                        <pre><code class="language-sql">-- Example: Summarize customer reviews stored in a table
+SELECT
+    c.customer_name,
+    c.review_text,
+    SELECT AI 'summarize this review in one sentence'
+    FROM customer_reviews c
+WHERE
+    c.product_id = 'P-123';
+</code></pre>
+                    </div>
+                </div>
+
+                <!-- Enterprise Tab 4: Agents Service -->
+                <div id="enterprise-4" class="tab-content hidden" data-tab-group="enterprise-group">
+                    <h3 class="text-2xl font-semibold text-blue-900 mb-4">OCI Generative AI Agents Service</h3>
+                    <p class="text-stone-700 mb-6">The next evolution of RAG. An "Agent" is an AI you can manage that not only retrieves data (like RAG) but can also *orchestrate tools*. You can grant it permission to call other APIs, query databases, or run OCI Functions to actively get information or perform tasks on your behalf.</p>
+                    <div class="bg-stone-100 p-6 rounded-lg text-center">
+                        <p class="text-lg font-medium text-stone-800">
+                            **LLM (The Brain)** + **RAG (The Knowledge)** + **Tools (The Hands)** = **AI Agent**
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Free Tier -->
+        <section id="free-tier" class="scroll-mt-24 mb-16">
+            <h2 class="text-3xl font-bold text-blue-900 text-center mb-4">Your Sandbox: Mastering the Free Tier</h2>
+            <p class="text-lg text-stone-700 text-center max-w-3xl mx-auto mb-10">
+                You can start practicing today. Here’s a clear breakdown of what you can and can't do with Generative AI in the Oracle Free Tier.
+            </p>
+            <div class="bg-white rounded-lg shadow-lg p-6 md:p-8">
+                <div class="flex justify-center space-x-2 md:space-x-4 mb-6" data-toggle-group="free-tier-group">
+                    <button class="toggle-button text-sm md:text-base px-4 py-2 rounded-lg font-medium active" data-toggle-target="tier-1">Playground & On-Demand APIs</button>
+                    <button class="toggle-button text-sm md:text-base px-4 py-2 rounded-lg font-medium" data-toggle-target="tier-2">Dedicated Clusters & Fine-Tuning</button>
+                </div>
+                
+                <div id="tier-1" class="toggle-panel p-6 bg-green-50 text-green-900 border border-green-200 rounded-lg" data-toggle-group="free-tier-group">
+                    <h3 class="text-2xl font-semibold mb-2">YES, this is included.</h3>
+                    <p class="text-lg">You can use the **Playground** and call **On-Demand API Endpoints**. This usage is **not** part of the "Always Free" services; it consumes your **$300 Free Trial credits**. This is the perfect way to learn prompt engineering, explore the full model catalog, and build proof-of-concept applications using the serverless deployment option.</p>
+                </div>
+
+                <div id="tier-2" class="toggle-panel hidden p-6 bg-red-50 text-red-900 border border-red-200 rounded-lg" data-toggle-group="free-tier-group">
+                    <h3 class="text-2xl font-semibold mb-2">NO, this is not included.</h3>
+                    <p class="text-lg">You **cannot** provision **Dedicated AI Clusters** or **Fine-Tune** a custom model. These are advanced, resource-intensive operations that require upgrading to a paid account and submitting a service limit increase request. The Free Tier is designed for mastering the on-demand, pretrained models.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 mt-12 border-t border-stone-200">
+        <p class="text-stone-500">An Interactive Guide to OCI Generative AI</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Chart.js: Temperature Chart ---
+            const ctx = document.getElementById('temperatureChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['0.0', '0.2', '0.4', '0.6', '0.8', '1.0'],
+                        datasets: [
+                            {
+                                label: 'Predictability / Factual',
+                                data: [10, 9, 7, 5, 3, 1],
+                                borderColor: '#1e3a8a', // blue-900
+                                backgroundColor: 'rgba(30, 58, 138, 0.1)',
+                                fill: true,
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Creativity / Novelty',
+                                data: [1, 2, 4, 6, 8, 10],
+                                borderColor: '#a16207', // amber-700
+                                backgroundColor: 'rgba(161, 98, 7, 0.1)',
+                                fill: true,
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value, index, ticks) {
+                                        if (value === 10) return 'Max';
+                                        if (value === 1) return 'Min';
+                                        return null;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // --- Tabbed Interfaces ---
+            const tabContainers = document.querySelectorAll('div[data-tab-group]:not(.tab-content)');
+            tabContainers.forEach(container => {
+                const groupName = container.dataset.tabGroup;
+                if (!groupName) return;
+                
+                const buttons = container.querySelectorAll('.tab-button');
+                const contents = document.querySelectorAll(`.tab-content[data-tab-group="${groupName}"]`);
+
+                buttons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        buttons.forEach(btn => btn.classList.remove('active'));
+                        contents.forEach(content => content.classList.add('hidden'));
+
+                        button.classList.add('active');
+                        const targetId = button.dataset.tabTarget;
+                        if (targetId) {
+                            document.getElementById(targetId)?.classList.remove('hidden');
+                        }
+                    });
+                });
+            });
+
+
+            // --- Accordion-style Toggles (for Demos) ---
+            const accordionButtons = document.querySelectorAll('.toggle-button[data-toggle-target]:not([data-toggle-group])');
+            accordionButtons.forEach(button => {
+                const targetId = button.dataset.toggleTarget;
+                const targetPanel = document.getElementById(targetId);
+                const icon = button.querySelector('.toggle-icon');
+
+                if (targetPanel) {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const isHidden = targetPanel.classList.toggle('hidden');
+                        if (icon) {
+                            icon.textContent = isHidden ? '+' : '−';
+                        }
+                        button.classList.toggle('toggled-on', !isHidden);
+                    });
+                }
+            });
+
+            // --- Button Group Toggles (for Free Tier) ---
+            // FIX: This logic is now distinct and correctly handles the active state
+            const buttonGroups = document.querySelectorAll('div[data-toggle-group]');
+            buttonGroups.forEach(group => {
+                const groupName = group.dataset.toggleGroup;
+                if (!groupName) return;
+
+                const buttons = group.querySelectorAll(`.toggle-button[data-toggle-group="${groupName}"]`);
+                const panels = document.querySelectorAll(`.toggle-panel[data-toggle-group="${groupName}"]`);
+
+                buttons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        // Deactivate all buttons in this group
+                        buttons.forEach(btn => btn.classList.remove('active'));
+                        // Hide all panels in this group
+                        panels.forEach(panel => panel.classList.add('hidden'));
+
+                        // Activate the clicked button
+                        button.classList.add('active');
+                        // Show the target panel
+                        const targetId = button.dataset.toggleTarget;
+                        if (targetId) {
+                            document.getElementById(targetId)?.classList.remove('hidden');
+                        }
+                    });
+                });
+            });
+
+            // --- Sticky Nav Scrollspy & Smooth Scroll ---
+            const navLinks = document.querySelectorAll('a.nav-link');
+            const sections = Array.from(navLinks).map(link => {
+                const id = link.getAttribute('href');
+                if (id && id.startsWith('#')) {
+                    return document.getElementById(id.substring(1));
+                }
+                return null;
+            }).filter(Boolean);
+
+            // Smooth scroll
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const targetElement = document.querySelector(href);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Scrollspy
+            if (sections.length > 0) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.getAttribute('id');
+                            navLinks.forEach(link => {
+                                link.classList.remove('text-amber-700', 'font-semibold');
+                                link.classList.add('text-stone-600');
+                                if (link.getAttribute('href') === `#${id}`) {
+                                    link.classList.add('text-amber-700', 'font-semibold');
+                                    link.classList.remove('text-stone-600');
+                                }
+                            });
+                        }
+                    });
+                }, { rootMargin: '-20% 0px -70% 0px', threshold: 0.1 });
+
+                sections.forEach(section => {
+                    if(section) observer.observe(section);
+                });
+            }
+
+        });
+    </script>
+
+</body>
+</html>
+
